@@ -1831,7 +1831,7 @@ function OpenCommandPaletteDialog(props: {
   }
 
   // Like ChatView, assume a repository until the status says otherwise.
-  if (activeThread !== null && activeThreadGitStatus.data?.isRepo !== false) {
+  if (activeThread != null && activeThreadGitStatus.data?.isRepo !== false) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
     actionItems.push({
       kind: "action",
