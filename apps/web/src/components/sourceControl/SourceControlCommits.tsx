@@ -1,4 +1,5 @@
 import type { EnvironmentId, ScopedThreadRef, VcsCommit, VcsCommitFile } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
 import { ChevronRightIcon } from "lucide-react";
 
 import { Badge } from "~/components/ui/badge";
@@ -35,7 +36,7 @@ function QueryError({
     <div className="flex items-center gap-2 px-1.5 py-1 text-xs">
       <span className="min-w-0 flex-1 text-destructive-foreground">{message}</span>
       <Button size="xs" variant="outline" onClick={onRetry}>
-        Retry
+        <T>Retry</T>
       </Button>
     </div>
   );
@@ -54,6 +55,7 @@ function CommitFiles({
   readonly sha: string;
   readonly onOpenCommitFile: OpenCommitFile;
 }) {
+  const gt = useGT();
   const files = useEnvironmentQuery(
     vcsEnvironment.commitFiles({ environmentId, input: { cwd, sha } }),
   );
@@ -61,7 +63,7 @@ function CommitFiles({
     return files.error ? (
       <QueryError message={files.error} onRetry={files.refresh} />
     ) : (
-      <Spinner aria-label="Loading files" className="ms-6 my-1 size-3.5" />
+      <Spinner aria-label={gt`Loading files`} className="ms-6 my-1 size-3.5" />
     );
   }
   return (
@@ -72,7 +74,7 @@ function CommitFiles({
             <button
               type="button"
               className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-0.5 text-left font-mono text-xs hover:bg-accent/50"
-              aria-label={`Open diff of ${file.path}`}
+              aria-label={gt`Open diff of ${{ path: file.path }}`}
               onClick={() => onOpenCommitFile(sha, file)}
             >
               <span className="w-3 shrink-0 text-muted-foreground">
@@ -84,7 +86,9 @@ function CommitFiles({
         ))}
       </ul>
       {files.data.truncated ? (
-        <p className="ms-6 px-1.5 py-1 text-muted-foreground text-xs">Showing the first files.</p>
+        <p className="ms-6 px-1.5 py-1 text-muted-foreground text-xs">
+          <T>Showing the first files.</T>
+        </p>
       ) : null}
     </>
   );
@@ -173,6 +177,7 @@ function CommitPage({
   readonly pageIndex: number;
   readonly onOpenCommitFile: OpenCommitFile;
 }) {
+  const gt = useGT();
   const showNext = useSourceControlCommitsStore(
     (state) => readSourceControlCommitsUi(state.byThreadKey, threadRef).pages > pageIndex + 1,
   );
@@ -186,14 +191,16 @@ function CommitPage({
     return page.error ? (
       <QueryError message={page.error} onRetry={page.refresh} />
     ) : (
-      <Spinner aria-label="Loading commits" className="mx-auto my-2 size-4" />
+      <Spinner aria-label={gt`Loading commits`} className="mx-auto my-2 size-4" />
     );
   }
   const { commits, nextCursor } = page.data;
   return (
     <>
       {commits.length === 0 && cursor === undefined ? (
-        <p className="px-1.5 py-1 text-muted-foreground text-xs">No commits yet</p>
+        <p className="px-1.5 py-1 text-muted-foreground text-xs">
+          <T>No commits yet</T>
+        </p>
       ) : (
         <ul className="flex flex-col">
           {commits.map((commit) => (
@@ -222,7 +229,7 @@ function CommitPage({
           className="w-full"
           onClick={() => useSourceControlCommitsStore.getState().setPages(threadRef, pageIndex + 2)}
         >
-          Load more
+          <T>Load more</T>
         </Button>
       )}
     </>
@@ -238,11 +245,12 @@ export function SourceControlCommits({
   readonly gitCwd: string;
   readonly onOpenCommitFile: OpenCommitFile;
 }) {
+  const gt = useGT();
   const expanded = useSourceControlCommitsStore(
     (state) => readSourceControlCommitsUi(state.byThreadKey, threadRef).open,
   );
   return (
-    <section aria-label="Commits" className="flex min-h-0 shrink-0 flex-col border-t pt-1">
+    <section aria-label={gt`Commits`} className="flex min-h-0 shrink-0 flex-col border-t pt-1">
       <button
         type="button"
         aria-expanded={expanded}
@@ -253,7 +261,7 @@ export function SourceControlCommits({
           aria-hidden
           className={cn("size-3.5 shrink-0", expanded && "rotate-90")}
         />
-        Commits
+        <T>Commits</T>
       </button>
       {expanded ? (
         <ScrollArea className="max-h-72">

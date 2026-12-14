@@ -79,7 +79,7 @@ export function resolveSourceControlQuickAction(
     (quickAction.action === "commit_push" || quickAction.action === "commit_push_pr")
   ) {
     return {
-      label: resolve(msg("Commit", { $context: "verb, git action" })),
+      label: resolve(msg({ context: "verb, git action" })`Commit`),
       disabled: false,
       kind: "run_action",
       action: "commit",
@@ -166,7 +166,7 @@ export function resolveSourceControlMenuExtras(
   if (status.pr?.state !== "open" && !status.isDefaultRef) {
     extras.push({
       id: "commit_push_pr",
-      label: resolve(msg("Commit, push & {shortLabel}", { shortLabel: terminology.shortLabel })),
+      label: resolve(msg`Commit, push & ${{ shortLabel: terminology.shortLabel }}`),
       disabledReason: commitReason,
     });
   }
@@ -216,7 +216,7 @@ export function resolveSourceControlMenuExtras(
     {
       id: "rebase",
       label: resolve(
-        msg("Rebase from {base}", { base: status.defaultRef ?? resolve(msg("default branch")) }),
+        msg`Rebase from ${{ base: status.defaultRef ?? resolve(msg("default branch")) }}`,
       ),
       disabledReason:
         busy ??

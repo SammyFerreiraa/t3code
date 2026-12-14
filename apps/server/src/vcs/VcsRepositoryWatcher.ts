@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Effect's FileSystem.watch installs each watch on a forked fiber; node:fs installs synchronously, so a returned watch is live.
+// oxlint-disable effecttsgo/node-builtin-import -- Effect's FileSystem.watch installs each watch on a forked fiber; node:fs installs synchronously, so a returned watch is live.
 import * as NodeFS from "node:fs";
 
 import * as Context from "effect/Context";

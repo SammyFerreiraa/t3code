@@ -1,5 +1,6 @@
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -14,6 +15,7 @@ type RunIndexAction = (action: IndexAction, paths?: string[]) => void;
 
 function FileSection({
   title,
+  actionAllLabel,
   files,
   action,
   showCounts,
@@ -23,6 +25,7 @@ function FileSection({
   allPaths,
 }: {
   readonly title: string;
+  readonly actionAllLabel: string;
   readonly files: ReadonlyArray<SourceControlSectionFile>;
   readonly action: IndexAction;
   readonly showCounts: boolean;
@@ -32,9 +35,9 @@ function FileSection({
   /** `undefined` acts on the whole repository, which is what Unstage All needs. */
   readonly allPaths: string[] | undefined;
 }) {
+  const gt = useGT();
   const [expanded, setExpanded] = useState(true);
   if (files.length === 0) return null;
-  const verb = action === "stage" ? "Stage" : "Unstage";
   const ActionIcon = action === "stage" ? PlusIcon : MinusIcon;
   return (
     <section aria-label={title} className="flex flex-col gap-0.5">
@@ -55,7 +58,7 @@ function FileSection({
         <Button
           variant="ghost"
           size="icon-micro"
-          aria-label={`${verb} all ${title.toLowerCase()}`}
+          aria-label={actionAllLabel}
           disabled={disabled}
           onClick={() => onIndexAction(action, allPaths)}
         >
@@ -72,7 +75,7 @@ function FileSection({
               <button
                 type="button"
                 className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left"
-                aria-label={`Open diff of ${file.path}`}
+                aria-label={gt`Open diff of ${{ path: file.path }}`}
                 onClick={() => onOpenFileDiff(file.path)}
               >
                 <StartTruncatedPath path={file.path} className="flex-1" />
@@ -88,7 +91,11 @@ function FileSection({
                 <Button
                   variant="ghost"
                   size="icon-micro"
-                  aria-label={`${verb} ${file.path}`}
+                  aria-label={
+                    action === "stage"
+                      ? gt`Stage ${{ path: file.path }}`
+                      : gt`Unstage ${{ path: file.path }}`
+                  }
                   disabled={disabled}
                   onClick={() => onIndexAction(action, [file.path])}
                 >
@@ -116,6 +123,7 @@ export function SourceControlFileSections({
   readonly disabled: boolean;
   readonly onOpenFileDiff: (filePath: string) => void;
 }) {
+  const gt = useGT();
   const indexAction = useVcsIndexAction({ environmentId, cwd: gitCwd });
   // A commit, pull or rebase rewrites the index, so editing it meanwhile would race them.
   const isGitActionRunning = useSourceControlActionRunning({ environmentId, cwd: gitCwd }, [
@@ -136,7 +144,8 @@ export function SourceControlFileSections({
       {/* Staged files open the working tree diff: the diff panel has no index-only view. */}
       <FileSection
         {...shared}
-        title="Staged Changes"
+        title={gt`Staged Changes`}
+        actionAllLabel={gt`Unstage all staged changes`}
         files={sections.staged}
         action="unstage"
         showCounts
@@ -144,7 +153,8 @@ export function SourceControlFileSections({
       />
       <FileSection
         {...shared}
-        title="Changes"
+        title={gt`Changes`}
+        actionAllLabel={gt`Stage all changes`}
         files={sections.changes}
         action="stage"
         showCounts
@@ -152,7 +162,8 @@ export function SourceControlFileSections({
       />
       <FileSection
         {...shared}
-        title="Untracked"
+        title={gt`Untracked`}
+        actionAllLabel={gt`Stage all untracked files`}
         files={sections.untracked}
         action="stage"
         showCounts={false}

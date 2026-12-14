@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - wraps the node:fs watch the module under test uses.
+// oxlint-disable effecttsgo/node-builtin-import -- wraps the node:fs watch the module under test uses.
 import * as NodeFS from "node:fs";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
